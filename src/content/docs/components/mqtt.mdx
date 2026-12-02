@@ -11,7 +11,7 @@ The MQTT Client Component sets up the MQTT connection to your broker.
 If you are connecting to Home Assistant, you may prefer to use the native API,
 in which case this is not needed.
 
-MQTT is supported on the ESP32, ESP8266, BK72xx, LN882H and RTL87xx platforms.
+MQTT is supported on the ESP32, ESP8266, BK72xx, LN882H, RTL87xx and XR806 platforms.
 
 > [!WARNING]
 > If you enable MQTT and you do *not* use the [Api](/components/api/), you must
@@ -153,7 +153,7 @@ mqtt:
 
 - **max_payload_size** (*Optional*, int): The largest incoming message in bytes, from 512 to 1048576; a unit such as
   `16kB` also works. Longer messages are dropped with a warning in the log. Defaults to `32768` on ESP32, `16384` on
-  BK72xx, RTL87xx and LN882x, and `8192` on ESP8266.
+  BK72xx, RTL87xx, LN882x and XR806, and `8192` on ESP8266.
 
 - **keepalive** (*Optional*, [Time](/guides/configuration-types/#time)): The time
   to keep the MQTT socket alive, decreasing this can help with overall stability due to more

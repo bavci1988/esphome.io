@@ -9,6 +9,7 @@ It provides support for the following microcontrollers, commonly used in Tuya de
 - **BK72xx**: BK7231T, BK7231N, BK7238
 - **RTL87xx**: RTL8710BN, RTL8710BX, RTL8720CF, RTL8720CM
 - **LN882x**: LN882H
+- **XR806**: XR806
 
 Since different microcontrollers are supported, you need to include the appropriate ESPHome component,
 depending on which processor your device has.
@@ -27,6 +28,10 @@ rtl87xx:
 # Example configuration entry for LN882x
 ln882x:
   board: generic-ln882h
+
+# Example configuration entry for XR806
+xr806:
+  board: wxu
 ```
 
 ## Configuration variables
@@ -52,7 +57,7 @@ ln882x:
   - [Advanced options](#advanced-options)
 
 - **family** (*Optional*, string): The family of LibreTiny-supported microcontrollers that is used on this board.
-  One of `bk7231n`, `bk7231q`, `bk7231t`, `bk7238`, `bk7251`, `ln882h`, `rtl8710b`, `rtl8720c`.
+  One of `bk7231n`, `bk7231q`, `bk7231t`, `bk7238`, `bk7251`, `ln882h`, `rtl8710b`, `rtl8720c`, `xr806`.
   Defaults to the variant that is detected from the board, if a board that's unknown to ESPHome is used,
   this option is mandatory. **It's recommended not to include this option**.
 
@@ -78,6 +83,7 @@ Here are a few useful links:
 - [Flashing BK72xx by UART](https://docs.libretiny.eu/link/flashing-beken-72xx)
 - [Flashing RTL8710B by UART](https://docs.libretiny.eu/link/flashing-realtek-ambz)
 - [Flashing LN882x by UART](https://docs.libretiny.eu/docs/platform/lightning-ln882x/#flashing)
+- [Flashing XR806 by UART](https://docs.libretiny.eu/docs/platform/xradio-xr806/#flashing)
 - [UPK2ESPHome](https://upk.libretiny.eu/) - generating ESPHome YAML automatically, from Cloudcutter profiles or Kickstart firmware (also BK72xx only)
 
 ## GPIO Pin Numbering
@@ -117,6 +123,15 @@ Some notes about the pins on LN882H:
 
 - `BOOT1 (PA9)` is additionally used to determine the boot mode on startup (similar to ESP32).
   Pulling it LOW on startup will enter "download mode".
+
+Some notes about the pins on XR806:
+
+- `TX0 (PB0)` and `RX0 (PB1)` are used for flashing the firmware. On Tuya WXU modules they are also connected to the
+  device's MCU, as used by [Tuya](/components/tuya/).
+- `TX2 (PA22)` and `RX2 (PA21)` are used for the default [Logger](/components/logger/) UART port.
+- `PB2` is used to determine the boot mode on startup. Pulling it LOW on startup will enter "download mode".
+- `PB2`, `PB3`, `PB5`, `PB6` and `PB7` connect the flash, and `PA23` selects the boot or test mode.
+  ESPHome does not accept these pins.
 
 Example configuration entries using various naming styles:
 
@@ -214,6 +229,22 @@ bk72xx:
   Refer to [LibreTiny/Configuration](https://docs.libretiny.eu/link/config) to see all options.
   *This takes precedence (overrides) all options described above*.
 
+## XR806 Options
+
+```yaml
+# Example configuration entry
+xr806:
+  board: generic-xr806-tuya
+  power_supply: dcdc
+```
+
+- **power_supply** (*Optional*, string): How the board makes the core voltage of the chip. One of `ldo` (the
+  internal regulator) or `dcdc` (the internal DC-DC converter, with an inductor at pin `VDD_LX`). Defaults to `ldo`.
+  The setting must match the board: with the wrong one, the chip stops at boot with `Power config conflict!`.
+  Tuya WXU modules (`wxu`) use `ldo`, and ESPHome does not accept `dcdc` for them. The setting also selects the
+  bootloader in the full flash image; an OTA update does not change the bootloader, so after a change flash the
+  device over UART once.
+
 ## Crash Handler
 
 On BK7238, BK7231N, RTL8710B, RTL8720C and LN882H, ESPHome captures crash data from the previous boot and logs
@@ -257,7 +288,7 @@ device with Wi-Fi connected hangs until its power is cycled, an RTL8710B or RTL8
 
 No configuration is needed — the crash handler is always enabled on BK7238, BK7231N, RTL8710B, RTL8720C and
 LN882H. Other BK72xx chips do not have it yet, and a crash with Wi-Fi connected can still leave them hung
-until they are power-cycled.
+until they are power-cycled. XR806 does not have it yet either.
 
 ## See Also
 

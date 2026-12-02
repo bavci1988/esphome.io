@@ -108,8 +108,8 @@ wifi:
   WiFi connection exists. Can be disabled by setting this to `0s`, but note that the low level IP stack currently
   seems to have issues with WiFi where a full reboot is required to get the interface back working. Defaults to `15min`.
   The device does not reboot while a client (for example a phone) is connected to its fallback access point, or when
-  no networks are configured. RTL87xx and LN882x boards cannot detect connected clients, so on those boards the
-  device does not reboot while the fallback access point is up.
+  no networks are configured. RTL87xx, LN882x and XR806 boards cannot detect connected clients, so on those boards
+  the device does not reboot while the fallback access point is up.
 
 - **power_save_mode** (*Optional*, string): The power save mode for the WiFi interface.
   See [Power Save Mode](#power-save-mode)
@@ -481,7 +481,7 @@ WiFi. While some options *can* reduce the power usage of the ESP, they generally
 reliability of the WiFi connection, with frequent disconnections from the router in the highest
 power saving mode.
 
-- `NONE` (least power saving, Default for ESP8266, BK72xx, RTL87xx and LN882x)
+- `NONE` (least power saving, Default for ESP8266, BK72xx, RTL87xx, LN882x and XR806)
 - `LIGHT` (Default for ESP32 and RP2040)
 - `HIGH` (most power saving)
 
