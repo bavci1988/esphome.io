@@ -229,21 +229,25 @@ bk72xx:
   Refer to [LibreTiny/Configuration](https://docs.libretiny.eu/link/config) to see all options.
   *This takes precedence (overrides) all options described above*.
 
-## XR806 Options
+## XR806 Power Design
+
+The XR806 makes its core voltage either with the internal regulator (LDO) or with the internal DC-DC converter, which
+needs an inductor at pin `VDD_LX`. The firmware and the bootloader must match the board: with the wrong one, the chip
+stops at boot with `Power config conflict!`. The boards default to the LDO, which Tuya WXU modules (`wxu`) use. For
+a board with the DC-DC converter, set the board option with
+[`platformio_options`](/components/esphome/#platformio_options):
 
 ```yaml
-# Example configuration entry
+esphome:
+  platformio_options:
+    board_build.xr806_power: dcdc
+
 xr806:
   board: generic-xr806-tuya
-  power_supply: ldo
 ```
 
-- **power_supply** (*Optional*, string): How the board makes the core voltage of the chip. One of `ldo` (the
-  internal regulator) or `dcdc` (the internal DC-DC converter, with an inductor at pin `VDD_LX`). Defaults to `ldo`.
-  The setting must match the board: with the wrong one, the chip stops at boot with `Power config conflict!`.
-  Tuya WXU modules (`wxu`) use `ldo`, and ESPHome does not accept `dcdc` for them. The setting also selects the
-  bootloader in the full flash image; an OTA update does not change the bootloader, so after a change flash the
-  device over UART once.
+The option also selects the bootloader in the full flash image. An OTA update does not change the bootloader, so after
+a change flash the device over UART once.
 
 ## Crash Handler
 
